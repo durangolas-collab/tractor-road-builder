@@ -129,7 +129,7 @@ public final class Vehicle {
 
         if (x > goalX) {
             alive = false;
-            particles.emitSuccess(x + width() * 0.5f, y, type == TRUCK ? 8 : 5);
+            particles.emitSuccess(x + width() * 0.5f, y);
             return DELIVERED;
         }
         return NONE;

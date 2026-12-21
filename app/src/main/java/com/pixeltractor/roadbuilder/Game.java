@@ -119,7 +119,7 @@ public final class Game {
                 if (delivered >= GOAL) {
                     won = true;
                     say("ROAD COMPLETE!", 10f);
-                    particles.emitSuccess(tractor.centerX(), tractor.y, 40);
+                    particles.emitSuccess(tractor.centerX(), tractor.y);
                 }
             } else if (status == Vehicle.LOST) {
                 money = Math.max(0, money - 15);

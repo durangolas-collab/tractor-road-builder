@@ -72,7 +72,7 @@ public final class PixelFont {
                     }
                 }
             }
-            GLYPHS.put(key, bits);
+            GLYPHS.put(key, new int[]{bits});
         }
     }
 

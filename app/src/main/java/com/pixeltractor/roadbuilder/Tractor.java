@@ -119,7 +119,6 @@ public final class Tractor {
         lastDugTile = -1;
         if (input.down(Input.DIG)) {
             drillPhase += dt * 16f;
-            int dir = facingRight ? 1 : -1;
             int tx = (int) Math.floor((x + (facingRight ? 30f : 2f)) / GameConstants.TILE);
             int ty = (int) Math.floor((y + 12f) / GameConstants.TILE);
             float tipX = x + (facingRight ? 31f : 1f);
