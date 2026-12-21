@@ -1,0 +1,37 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.pixeltractor.roadbuilder'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'com.pixeltractor.roadbuilder'
+        minSdk 21
+        targetSdk 35
+        versionCode 1
+        versionName '1.0.0'
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            shrinkResources false
+            // Sign with the debug key so the delivered APK is immediately installable.
+            signingConfig signingConfigs.debug
+        }
+        debug {
+            debuggable true
+        }
+    }
+}
+
+dependencies {
+    // No external dependencies: the game is written directly on Android Canvas 2D.
+}
