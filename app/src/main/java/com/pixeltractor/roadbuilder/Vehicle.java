@@ -60,9 +60,20 @@ public final class Vehicle {
         int required = type == TRUCK ? 2 : 1;
 
         if (!doomed) {
-            int support = world.supportBelow(frontTile, feetTile);
-            boolean waterAhead = world.isWaterPixel(x + width() - 2f, y + height() + 2f);
-            if (support < required || waterAhead) {
+            // Look for the first solid tile at or below the wheels at the
+            // front column, so a downward slope is not mistaken for a hole.
+            int supportY = feetTile;
+            boolean waterAhead = false;
+            while (supportY < world.h && !Tile.isSolid(world.get(frontTile, supportY))) {
+                if (world.waterAt(frontTile, supportY) > 150) {
+                    waterAhead = true;
+                    break;
+                }
+                supportY++;
+            }
+            int support = world.supportBelow(frontTile, supportY);
+            if (support < required || waterAhead
+                    || world.isWaterPixel(x + width() - 2f, y + height() + 2f)) {
                 doomed = true;
                 particles.emitCrash(x + width() * 0.5f, y + height() * 0.5f);
             }
@@ -90,10 +101,15 @@ public final class Vehicle {
 
         vx = speed;
         float nx = x + vx * dt;
+        int stepFeet = (int) Math.floor((y - GameConstants.TILE + height() + 3f)
+                / GameConstants.TILE);
+        int stepGround = stepFeet;
+        while (stepGround < world.h && !Tile.isSolid(world.get(frontTile, stepGround))) {
+            stepGround++;
+        }
         if (!collides(nx, y, world)) {
             x = nx;
-        } else if (!collides(nx, y - GameConstants.TILE, world)
-                && world.supportBelow(frontTile, feetTile) > 0) {
+        } else if (!collides(nx, y - GameConstants.TILE, world) && stepGround < world.h) {
             x = nx;
             y -= GameConstants.TILE;
         } else {
