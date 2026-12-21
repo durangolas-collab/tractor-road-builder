@@ -75,12 +75,19 @@ public final class Sprites {
         rect(c, p, 3, 12, 5, 2, Palette.BLACK);
         rect(c, p, 4, 11, 4, 1, Palette.ACCENT_DARK);
 
-        // Rotating drill / digging bucket at the front.
+        // Front loader bucket: hydraulic arm, scoop and animated cutting teeth.
         int tooth = (int) (drillPhase / 0.7f) % 2;
-        rect(c, p, 29, 11, 2, 5, Palette.ROCK_DARK);
-        rect(c, p, 31, 12 + tooth, 2, 2, Palette.ROCK_LIGHT);
-        rect(c, p, 31, 15 - tooth, 2, 2, Palette.ROCK_LIGHT);
-        rect(c, p, 29, 14, 2, 2, Palette.PIPE_LIGHT);
+        rect(c, p, 27, 9, 4, 2, Palette.PIPE_LIGHT);
+        rect(c, p, 29, 12, 3, 3, Palette.PIPE_DARK);
+        rect(c, p, 30, 16, 3, 2, Palette.ROCK_DARK);
+        rect(c, p, 31, 11, 5, 2, Palette.ROCK_DARK);
+        rect(c, p, 32, 13, 4, 3, Palette.ROCK);
+        rect(c, p, 33, 16, 3, 2, Palette.ROCK_DARK);
+        rect(c, p, 31, 11, 4, 1, Palette.ROCK_LIGHT);
+        rect(c, p, 32, 13, 1, 3, Palette.ROCK_LIGHT);
+        rect(c, p, 36, 11 + tooth, 2, 2, Palette.ROCK_LIGHT);
+        rect(c, p, 36, 14 - tooth, 2, 2, Palette.ROCK_LIGHT);
+        rect(c, p, 35, 18, 3, 1, Palette.PIPE_RIVET);
 
         wheel(c, p, 9f, 16f, 5.2f, wheelPhase);
         wheel(c, p, 24f, 17f, 3.6f, wheelPhase * 1.45f);

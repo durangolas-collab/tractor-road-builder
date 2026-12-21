@@ -3,12 +3,13 @@ package com.pixeltractor.roadbuilder;
 import java.util.Random;
 
 /**
- * Tile world with destructible terrain and a simple cellular fluid simulation.
- * Water lives in the fluid grid; solid tiles block it completely.
+ * Tile world with destructible terrain, sloped platforms and a cellular fluid
+ * simulation. Water lives in the fluid grid; solid tiles block it completely.
  */
 public final class World {
     public static final int MAX_WATER = 1000;
 
+    public final LevelConfig config;
     public final int w;
     public final int h;
     public final int[] tiles;
@@ -16,21 +17,28 @@ public final class World {
     public final float[] hp;
     public final int[] surface;
 
-    private final Random random = new Random(20261221L);
+    private final Random random;
     private int tick;
 
-    public World(int width, int height) {
-        this.w = width;
-        this.h = height;
+    public World(LevelConfig config) {
+        this.config = config;
+        this.w = config.width;
+        this.h = GameConstants.WORLD_H;
         this.tiles = new int[w * h];
         this.water = new int[w * h];
         this.hp = new float[w * h];
         this.surface = new int[w];
+        this.random = new Random(config.seed);
         generate();
     }
 
     private boolean inRiver(int x) {
-        return (x >= 56 && x <= 67) || (x >= 130 && x <= 141);
+        for (int[] r : config.rivers) {
+            if (x >= r[0] && x <= r[1]) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private void generate() {
@@ -40,12 +48,11 @@ public final class World {
                 top = 23;
             } else {
                 top = 23
-                        + (int) (Math.sin(x * 0.11) * 1.8f)
-                        + (int) (Math.sin(x * 0.037 + 1.3) * 2.2f)
+                        + (int) (Math.sin(x * 0.11 + config.seed) * 1.8f)
+                        + (int) (Math.sin(x * 0.037 + 1.3f + config.seed * 0.01) * 2.2f)
                         + random.nextInt(2);
             }
             if (inRiver(x)) {
-                // Carve a river channel. Rock bottom, water up to the water line.
                 int bed = 31;
                 for (int y = top; y < h; y++) {
                     int t = y >= bed ? Tile.ROCK : Tile.AIR;
@@ -63,14 +70,13 @@ public final class World {
                         t = Tile.GRASS;
                     } else if (y >= h - 2) {
                         t = Tile.BEDROCK;
-                    } else if (y > top + 6 && random.nextFloat() < 0.25f) {
+                    } else if (y > top + 6 && random.nextFloat() < config.rockChance) {
                         t = Tile.ROCK;
                     }
                     tiles[y * w + x] = t;
                     hp[y * w + x] = Tile.hardness(t);
                 }
-                // Occasional boulders right on the surface: obstacles to dig through.
-                if (x > 16 && x < w - 16 && random.nextFloat() < 0.06f) {
+                if (x > 16 && x < w - 16 && random.nextFloat() < config.rockChance * 0.6f) {
                     tiles[top * w + x] = Tile.ROCK;
                     hp[top * w + x] = Tile.hardness(Tile.ROCK);
                 }
@@ -78,7 +84,6 @@ public final class World {
             }
         }
 
-        // Starting workshop and delivery depot.
         for (int x = 4; x <= 14; x++) {
             int i = surface[x] * w + x;
             tiles[i] = Tile.ROAD;
@@ -89,8 +94,7 @@ public final class World {
             tiles[i] = Tile.ROAD;
             hp[i] = Tile.hardness(Tile.ROAD);
         }
-        // A few muddy patches, slower to cross but easy to dig.
-        for (int x = 76; x < 88; x++) {
+        for (int x = 76; x < 88 && x < w - 16; x++) {
             int sy = surface[x];
             if (sy > 0 && sy < h) {
                 int i = sy * w + x;
@@ -126,6 +130,25 @@ public final class World {
         return 1f - hp[i] / max;
     }
 
+    /** Top surface pixel Y of a sloped tile at the given world X. */
+    public float rampSurfaceY(int tx, int ty, float px) {
+        float local = px - tx * GameConstants.TILE;
+        if (local < 0) {
+            local = 0;
+        }
+        if (local > GameConstants.TILE) {
+            local = GameConstants.TILE;
+        }
+        int t = get(tx, ty);
+        if (t == Tile.RAMP_UP) {
+            return ty * GameConstants.TILE + GameConstants.TILE - local;
+        }
+        if (t == Tile.RAMP_DOWN) {
+            return ty * GameConstants.TILE + local;
+        }
+        return ty * GameConstants.TILE;
+    }
+
     public boolean isSolidPixel(float px, float py) {
         int tx = (int) Math.floor(px / GameConstants.TILE);
         int ty = (int) Math.floor(py / GameConstants.TILE);
@@ -135,7 +158,11 @@ public final class World {
         if (ty < 0) {
             return false;
         }
-        return Tile.isSolid(tiles[ty * w + tx]);
+        int t = tiles[ty * w + tx];
+        if (Tile.isRamp(t)) {
+            return py >= rampSurfaceY(tx, ty, px);
+        }
+        return Tile.isSolid(t);
     }
 
     public boolean isWaterPixel(float px, float py) {
@@ -170,10 +197,6 @@ public final class World {
         return count;
     }
 
-    /**
-     * Applies one drill step to a tile.
-     * @return the removed tile type, the same tile while being damaged, or -1
-     */
     public int dig(int tx, int ty, float power) {
         if (tx < 0 || tx >= w || ty < 0 || ty >= h) {
             return -1;
@@ -206,7 +229,11 @@ public final class World {
         return tile;
     }
 
-    public boolean placePipe(int tx, int ty) {
+    /** Places a horizontal pipe or one of the two sloped platforms. */
+    public boolean placePlatform(int tx, int ty, int type) {
+        if (type != Tile.PIPE && type != Tile.RAMP_UP && type != Tile.RAMP_DOWN) {
+            return false;
+        }
         if (tx < 0 || tx >= w || ty < 0 || ty >= h) {
             return false;
         }
@@ -214,13 +241,17 @@ public final class World {
         if (tiles[i] != Tile.AIR) {
             return false;
         }
-        tiles[i] = Tile.PIPE;
-        hp[i] = Tile.hardness(Tile.PIPE);
+        tiles[i] = type;
+        hp[i] = Tile.hardness(type);
         water[i] = 0;
         if (ty <= surface[tx]) {
             rebuildSurface(tx);
         }
         return true;
+    }
+
+    public boolean placePipe(int tx, int ty) {
+        return placePlatform(tx, ty, Tile.PIPE);
     }
 
     private void rebuildSurface(int x) {
@@ -244,7 +275,6 @@ public final class World {
                 }
                 int mass = water[i];
 
-                // Fall down first.
                 int below = i + w;
                 if (tiles[below] == Tile.AIR && water[below] < MAX_WATER) {
                     int flow = Math.min(Math.min(mass, MAX_WATER - water[below]), 160);
@@ -253,7 +283,6 @@ public final class World {
                     mass -= flow;
                 }
 
-                // Then spread sideways, alternating direction to avoid drift.
                 if (mass > 3) {
                     int first = leftFirst ? -1 : 1;
                     for (int pass = 0; pass < 2; pass++) {

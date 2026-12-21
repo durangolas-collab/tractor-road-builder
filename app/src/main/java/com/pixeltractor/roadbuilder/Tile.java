@@ -11,18 +11,29 @@ public final class Tile {
     public static final int ROAD = 6;
     public static final int MUD = 7;
     public static final int BEDROCK = 8;
+    public static final int RAMP_UP = 9;    // rises towards the right
+    public static final int RAMP_DOWN = 10; // descends towards the right
 
     private Tile() {
     }
 
     public static boolean isSolid(int tile) {
         return tile == DIRT || tile == GRASS || tile == ROCK || tile == PIPE
-                || tile == ROAD || tile == MUD || tile == BEDROCK;
+                || tile == ROAD || tile == MUD || tile == BEDROCK
+                || tile == RAMP_UP || tile == RAMP_DOWN;
     }
 
     public static boolean isDiggable(int tile) {
         return tile == DIRT || tile == GRASS || tile == ROCK || tile == ROAD
-                || tile == MUD || tile == PIPE;
+                || tile == MUD || tile == PIPE || tile == RAMP_UP || tile == RAMP_DOWN;
+    }
+
+    public static boolean isRamp(int tile) {
+        return tile == RAMP_UP || tile == RAMP_DOWN;
+    }
+
+    public static boolean isSoil(int tile) {
+        return tile == DIRT || tile == GRASS || tile == MUD;
     }
 
     /** Number of drill hits needed to remove a tile. */
@@ -33,6 +44,8 @@ public final class Tile {
             case MUD:
                 return 2;
             case ROAD:
+            case RAMP_UP:
+            case RAMP_DOWN:
                 return 3;
             case PIPE:
                 return 4;

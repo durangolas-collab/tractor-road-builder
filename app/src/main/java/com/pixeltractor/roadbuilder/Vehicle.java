@@ -101,6 +101,16 @@ public final class Vehicle {
 
         vx = speed;
         float nx = x + vx * dt;
+        float frontX = nx + width() - 2f;
+        int rampTx = (int) Math.floor(frontX / GameConstants.TILE);
+        int rampTy = (int) Math.floor((y + height()) / GameConstants.TILE);
+        if (Tile.isRamp(world.get(rampTx, rampTy))) {
+            float top = world.rampSurfaceY(rampTx, rampTy, frontX);
+            float feet = y + height();
+            if (top < feet && top > y + 2f) {
+                y -= feet - top;
+            }
+        }
         int stepFeet = (int) Math.floor((y - GameConstants.TILE + height() + 3f)
                 / GameConstants.TILE);
         int stepGround = stepFeet;

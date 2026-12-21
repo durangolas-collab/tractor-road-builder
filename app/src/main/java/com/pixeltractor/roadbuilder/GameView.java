@@ -136,6 +136,7 @@ public final class GameView extends SurfaceView implements SurfaceHolder.Callbac
 
     private void key(int keyCode, boolean down) {
         int button;
+        boolean ui = false;
         switch (keyCode) {
             case KeyEvent.KEYCODE_DPAD_LEFT:
             case KeyEvent.KEYCODE_A:
@@ -165,11 +166,31 @@ public final class GameView extends SurfaceView implements SurfaceHolder.Callbac
             case KeyEvent.KEYCODE_SHIFT_RIGHT:
                 button = Input.SEND;
                 break;
+            case KeyEvent.KEYCODE_1:
+                button = Input.UI1;
+                ui = true;
+                break;
+            case KeyEvent.KEYCODE_2:
+                button = Input.UI2;
+                ui = true;
+                break;
+            case KeyEvent.KEYCODE_3:
+                button = Input.UI3;
+                ui = true;
+                break;
+            case KeyEvent.KEYCODE_4:
+                button = Input.UI4;
+                ui = true;
+                break;
+            case KeyEvent.KEYCODE_5:
+                button = Input.UI5;
+                ui = true;
+                break;
             default:
                 return;
         }
-        float[] r = Input.BUTTONS[button];
-        int pointer = 3 + button;
+        float[] r = ui ? input.rect(button) : Input.BUTTONS[button];
+        int pointer = (ui ? 20 : 3) + button;
         input.touch(down ? MotionEvent.ACTION_DOWN : MotionEvent.ACTION_UP, pointer,
                 r[0] + r[2] * 0.5f, r[1] + r[3] * 0.5f);
     }

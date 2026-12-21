@@ -11,6 +11,7 @@ public final class Tractor {
     public float wheelPhase;
     public float drillPhase;
     public int lastDugTile = -1;
+    public int soilCollected;
 
     private float exhaustTimer;
     private float dustTimer;
@@ -72,6 +73,16 @@ public final class Tractor {
 
         // Horizontal movement with one-tile step climbing.
         float nx = x + vx * dt;
+        float frontX = nx + (facingRight ? 29f : 3f);
+        int rampTx = (int) Math.floor(frontX / GameConstants.TILE);
+        int rampTy = (int) Math.floor((y + 19f) / GameConstants.TILE);
+        if (Tile.isRamp(world.get(rampTx, rampTy))) {
+            float top = world.rampSurfaceY(rampTx, rampTy, frontX);
+            float feet = y + 19f;
+            if (top < feet && top > y) {
+                y -= feet - top;
+            }
+        }
         if (!collides(nx, y, world)) {
             x = nx;
         } else if (onGround && !collides(nx, y - GameConstants.TILE, world)) {
@@ -126,6 +137,9 @@ public final class Tractor {
                 int removed = world.dig(tx, ty + row, 7.5f * dt);
                 if (removed >= 0) {
                     lastDugTile = removed;
+                    if (Tile.isSoil(removed)) {
+                        soilCollected++;
+                    }
                     float py = (ty + row) * GameConstants.TILE + 8f;
                     particles.emitDig(tipX, py, dir, removed, removed == Tile.ROCK ? 2 : 3);
                     if (removed == Tile.ROCK && Math.random() < 0.25) {
